@@ -394,9 +394,6 @@ function Header() {
             <div className="truncate text-sm font-bold text-foreground sm:text-base">
               مهارات PHP
             </div>
-            <div className="truncate text-xs text-muted-foreground">
-              دليل مصور لبرمجة الويب
-            </div>
           </div>
         </div>
         <a
