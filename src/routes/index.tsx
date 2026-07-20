@@ -490,13 +490,19 @@ function Hero({ onStart, onToc }: { onStart: () => void; onToc: () => void }) {
   );
 }
 
-function TableOfContents() {
+function TableOfContents({
+  activeId,
+  onNavigate,
+}: {
+  activeId: string;
+  onNavigate: (id: string) => void;
+}) {
   return (
     <section id="toc" className="mt-16 scroll-mt-24">
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <div className="text-xs font-bold uppercase tracking-widest text-accent">
-            الفهرس
+            الفهرس التفاعلي
           </div>
           <h2 className="mt-1 text-2xl font-black text-foreground sm:text-3xl">
             محاور المقرر
@@ -507,29 +513,48 @@ function TableOfContents() {
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {sections.map((s) => (
-          <a
-            key={s.id}
-            href={`#${s.id}`}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition hover:-translate-y-1 hover:border-primary/60"
-            style={{ boxShadow: "var(--shadow-card)" }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-primary">
-                {s.icon}
-              </span>
-              <span className="text-muted-foreground transition group-hover:text-primary">
-                ←
-              </span>
-            </div>
-            <div className="mt-3 text-base font-bold text-foreground">
-              {s.title}
-            </div>
-            <div className="mt-1 text-xs text-muted-foreground">
-              {s.subtitle}
-            </div>
-          </a>
-        ))}
+        {sections.map((s) => {
+          const isActive = activeId === s.id;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => onNavigate(s.id)}
+              className={`group relative overflow-hidden rounded-2xl border p-5 text-right transition hover:-translate-y-1 ${
+                isActive
+                  ? "border-primary bg-primary/10"
+                  : "border-border bg-card hover:border-primary/60"
+              }`}
+              style={{ boxShadow: "var(--shadow-card)" }}
+            >
+              <div className="flex items-center justify-between">
+                <span
+                  className={`font-mono text-xs font-bold ${
+                    isActive ? "text-primary" : "text-primary"
+                  }`}
+                >
+                  {s.icon}
+                </span>
+                <span
+                  className={`transition ${
+                    isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary"
+                  }`}
+                >
+                  ←
+                </span>
+              </div>
+              <div className="mt-3 text-base font-bold text-foreground">
+                {s.title}
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {s.subtitle}
+              </div>
+              {isActive && (
+                <span className="absolute start-0 top-0 h-full w-1 bg-primary" />
+              )}
+            </button>
+          );
+        })}
       </div>
     </section>
   );
