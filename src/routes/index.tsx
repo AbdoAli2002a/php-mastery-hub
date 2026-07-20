@@ -440,7 +440,7 @@ function Header({ onTocClick }: { onTocClick: () => void }) {
   );
 }
 
-function Hero() {
+function Hero({ onStart, onToc }: { onStart: () => void; onToc: () => void }) {
   return (
     <section className="relative overflow-hidden pt-16 pb-10 sm:pt-24">
       <div
@@ -469,19 +469,21 @@ function Hero() {
           عملية لكل مهارة.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <a
-            href="#echo"
-            className="rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition hover:opacity-90"
+          <button
+            type="button"
+            onClick={onStart}
+            className="cursor-pointer rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition hover:opacity-90"
             style={{ boxShadow: "var(--shadow-glow)" }}
           >
             ابدأ من الأول
-          </a>
-          <a
-            href="#toc"
-            className="rounded-full border border-border bg-card px-6 py-3 text-sm font-bold text-foreground transition hover:border-primary"
+          </button>
+          <button
+            type="button"
+            onClick={onToc}
+            className="cursor-pointer rounded-full border border-border bg-card px-6 py-3 text-sm font-bold text-foreground transition hover:border-primary"
           >
             استعرض المحاور
-          </a>
+          </button>
         </div>
       </div>
     </section>
