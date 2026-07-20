@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -365,24 +366,55 @@ echo "<br>";`,
 ];
 
 function Index() {
+  const [activeId, setActiveId] = useState<string>(sections[0].id);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+    );
+
+    sections.forEach((s) => {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <div className="min-h-screen">
-      <Header />
-      <main className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-10">
-        <Hero />
-        <TableOfContents />
-        <div className="mt-16 space-y-20">
+      <Header onTocClick={() => scrollTo("toc")} />
+      <main className="relative mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-10">
+        <Hero onStart={() => scrollTo(sections[0].id)} onToc={() => scrollTo("toc")} />
+        <TableOfContents activeId={activeId} onNavigate={scrollTo} />
+        <div className="mt-16 space-y-20 lg:pr-64">
           {sections.map((s, i) => (
             <SectionBlock key={s.id} section={s} index={i} />
           ))}
         </div>
         <Footer />
       </main>
+      <FloatingNav activeId={activeId} onNavigate={scrollTo} />
+      <BackToTop />
     </div>
   );
 }
 
-function Header() {
+function Header({ onTocClick }: { onTocClick: () => void }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border/50 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-10">
@@ -396,18 +428,19 @@ function Header() {
             </div>
           </div>
         </div>
-        <a
-          href="#toc"
-          className="hidden rounded-full border border-border bg-secondary/50 px-4 py-2 text-sm font-semibold text-foreground transition hover:border-primary hover:text-primary sm:inline-flex"
+        <button
+          type="button"
+          onClick={onTocClick}
+          className="hidden cursor-pointer rounded-full border border-border bg-secondary/50 px-4 py-2 text-sm font-semibold text-foreground transition hover:border-primary hover:text-primary sm:inline-flex"
         >
           فهرس المحتوى
-        </a>
+        </button>
       </div>
     </header>
   );
 }
 
-function Hero() {
+function Hero({ onStart, onToc }: { onStart: () => void; onToc: () => void }) {
   return (
     <section className="relative overflow-hidden pt-16 pb-10 sm:pt-24">
       <div
@@ -436,32 +469,40 @@ function Hero() {
           عملية لكل مهارة.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <a
-            href="#echo"
-            className="rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition hover:opacity-90"
+          <button
+            type="button"
+            onClick={onStart}
+            className="cursor-pointer rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition hover:opacity-90"
             style={{ boxShadow: "var(--shadow-glow)" }}
           >
             ابدأ من الأول
-          </a>
-          <a
-            href="#toc"
-            className="rounded-full border border-border bg-card px-6 py-3 text-sm font-bold text-foreground transition hover:border-primary"
+          </button>
+          <button
+            type="button"
+            onClick={onToc}
+            className="cursor-pointer rounded-full border border-border bg-card px-6 py-3 text-sm font-bold text-foreground transition hover:border-primary"
           >
             استعرض المحاور
-          </a>
+          </button>
         </div>
       </div>
     </section>
   );
 }
 
-function TableOfContents() {
+function TableOfContents({
+  activeId,
+  onNavigate,
+}: {
+  activeId: string;
+  onNavigate: (id: string) => void;
+}) {
   return (
     <section id="toc" className="mt-16 scroll-mt-24">
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <div className="text-xs font-bold uppercase tracking-widest text-accent">
-            الفهرس
+            الفهرس التفاعلي
           </div>
           <h2 className="mt-1 text-2xl font-black text-foreground sm:text-3xl">
             محاور المقرر
@@ -472,29 +513,48 @@ function TableOfContents() {
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {sections.map((s) => (
-          <a
-            key={s.id}
-            href={`#${s.id}`}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition hover:-translate-y-1 hover:border-primary/60"
-            style={{ boxShadow: "var(--shadow-card)" }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-primary">
-                {s.icon}
-              </span>
-              <span className="text-muted-foreground transition group-hover:text-primary">
-                ←
-              </span>
-            </div>
-            <div className="mt-3 text-base font-bold text-foreground">
-              {s.title}
-            </div>
-            <div className="mt-1 text-xs text-muted-foreground">
-              {s.subtitle}
-            </div>
-          </a>
-        ))}
+        {sections.map((s) => {
+          const isActive = activeId === s.id;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => onNavigate(s.id)}
+              className={`group relative overflow-hidden rounded-2xl border p-5 text-right transition hover:-translate-y-1 ${
+                isActive
+                  ? "border-primary bg-primary/10"
+                  : "border-border bg-card hover:border-primary/60"
+              }`}
+              style={{ boxShadow: "var(--shadow-card)" }}
+            >
+              <div className="flex items-center justify-between">
+                <span
+                  className={`font-mono text-xs font-bold ${
+                    isActive ? "text-primary" : "text-primary"
+                  }`}
+                >
+                  {s.icon}
+                </span>
+                <span
+                  className={`transition ${
+                    isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary"
+                  }`}
+                >
+                  ←
+                </span>
+              </div>
+              <div className="mt-3 text-base font-bold text-foreground">
+                {s.title}
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {s.subtitle}
+              </div>
+              {isActive && (
+                <span className="absolute start-0 top-0 h-full w-1 bg-primary" />
+              )}
+            </button>
+          );
+        })}
       </div>
     </section>
   );
@@ -608,5 +668,128 @@ function Footer() {
         مقرر برمجة الويب — الجانب النظري · إعداد أ/نرمين ونيس
       </p>
     </footer>
+  );
+}
+
+function FloatingNav({
+  activeId,
+  onNavigate,
+}: {
+  activeId: string;
+  onNavigate: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const activeIndex = sections.findIndex((s) => s.id === activeId);
+  const progress =
+    sections.length > 1 ? ((activeIndex + 1) / sections.length) * 100 : 0;
+
+  return (
+    <>
+      {/* Desktop sticky side nav */}
+      <nav
+        className="fixed start-4 top-1/2 z-30 hidden max-h-[80vh] w-56 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border/60 bg-card/90 p-4 shadow-2xl backdrop-blur-xl lg:block"
+        style={{ boxShadow: "var(--shadow-card)" }}
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-xs font-bold uppercase tracking-widest text-accent">
+            الفهرس
+          </span>
+          <span className="font-mono text-xs font-bold text-primary">
+            {activeIndex + 1}/{sections.length}
+          </span>
+        </div>
+        <div className="mb-3 h-1 w-full overflow-hidden rounded-full bg-border">
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <ul className="space-y-1">
+          {sections.map((s) => {
+            const isActive = activeId === s.id;
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(s.id)}
+                  className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-right text-sm transition ${
+                    isActive
+                      ? "bg-primary/10 font-bold text-primary"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                      isActive ? "bg-primary" : "bg-muted-foreground/50"
+                    }`}
+                  />
+                  <span className="truncate">{s.title}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {/* Mobile floating pill */}
+      <div className="fixed bottom-4 left-4 right-4 z-30 flex items-center gap-2 rounded-2xl border border-border/60 bg-card/90 p-2 shadow-2xl backdrop-blur-xl lg:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          className="flex flex-1 items-center justify-between rounded-xl bg-secondary/50 px-3 py-2 text-sm font-bold text-foreground"
+        >
+          <span className="truncate">
+            {activeIndex + 1}. {sections[activeIndex]?.title}
+          </span>
+          <span className="text-muted-foreground">{open ? "▲" : "▼"}</span>
+        </button>
+        {open && (
+          <div className="absolute bottom-full left-0 right-0 mb-2 max-h-72 overflow-y-auto rounded-2xl border border-border/60 bg-card p-2 shadow-2xl">
+            {sections.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => {
+                  onNavigate(s.id);
+                  setOpen(false);
+                }}
+                className={`w-full rounded-lg px-3 py-2 text-right text-sm transition ${
+                  activeId === s.id
+                    ? "bg-primary/10 font-bold text-primary"
+                    : "text-foreground hover:bg-secondary"
+                }`}
+              >
+                {s.icon} — {s.title}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function BackToTop() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setVisible(window.scrollY > 400);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      className={`fixed bottom-20 end-6 z-30 grid h-11 w-11 place-items-center rounded-full border border-border/60 bg-card/90 text-foreground shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-primary hover:text-primary lg:bottom-6 ${
+        visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 pointer-events-none"
+      }`}
+      aria-label="العودة للأعلى"
+    >
+      ↑
+    </button>
   );
 }
