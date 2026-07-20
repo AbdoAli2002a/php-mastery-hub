@@ -366,19 +366,50 @@ echo "<br>";`,
 ];
 
 function Index() {
+  const [activeId, setActiveId] = useState<string>(sections[0].id);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+    );
+
+    sections.forEach((s) => {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <div className="min-h-screen">
-      <Header />
-      <main className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-10">
-        <Hero />
-        <TableOfContents />
-        <div className="mt-16 space-y-20">
+      <Header onTocClick={() => scrollTo("toc")} />
+      <main className="relative mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-10">
+        <Hero onStart={() => scrollTo(sections[0].id)} onToc={() => scrollTo("toc")} />
+        <TableOfContents activeId={activeId} onNavigate={scrollTo} />
+        <div className="mt-16 space-y-20 lg:pr-64">
           {sections.map((s, i) => (
             <SectionBlock key={s.id} section={s} index={i} />
           ))}
         </div>
         <Footer />
       </main>
+      <FloatingNav activeId={activeId} onNavigate={scrollTo} />
+      <BackToTop />
     </div>
   );
 }
