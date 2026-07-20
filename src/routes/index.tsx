@@ -421,7 +421,7 @@ function Hero() {
       <div className="mx-auto max-w-4xl text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-          الباب السادس — برمجة صفحات الويب
+          إعداد أ/نرمين ونيس
         </span>
         <h1 className="mt-6 text-4xl font-black leading-tight text-foreground sm:text-6xl lg:text-7xl">
           تعلم{" "}
@@ -608,8 +608,7 @@ function Footer() {
   return (
     <footer className="mt-24 border-t border-border/60 pt-8 text-center text-sm text-muted-foreground">
       <p>
-        مقرر برمجة الويب — الجانب النظري · إعداد د/ محمد ضاحي توني · الباب
-        السادس (برمجة صفحات الويب)
+        مقرر برمجة الويب — الجانب النظري · إعداد أ/نرمين ونيس
       </p>
     </footer>
   );
