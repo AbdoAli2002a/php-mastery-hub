@@ -670,3 +670,126 @@ function Footer() {
     </footer>
   );
 }
+
+function FloatingNav({
+  activeId,
+  onNavigate,
+}: {
+  activeId: string;
+  onNavigate: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const activeIndex = sections.findIndex((s) => s.id === activeId);
+  const progress =
+    sections.length > 1 ? ((activeIndex + 1) / sections.length) * 100 : 0;
+
+  return (
+    <>
+      {/* Desktop sticky side nav */}
+      <nav
+        className="fixed start-4 top-1/2 z-30 hidden max-h-[80vh] w-56 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border/60 bg-card/90 p-4 shadow-2xl backdrop-blur-xl lg:block"
+        style={{ boxShadow: "var(--shadow-card)" }}
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-xs font-bold uppercase tracking-widest text-accent">
+            الفهرس
+          </span>
+          <span className="font-mono text-xs font-bold text-primary">
+            {activeIndex + 1}/{sections.length}
+          </span>
+        </div>
+        <div className="mb-3 h-1 w-full overflow-hidden rounded-full bg-border">
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <ul className="space-y-1">
+          {sections.map((s) => {
+            const isActive = activeId === s.id;
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(s.id)}
+                  className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-right text-sm transition ${
+                    isActive
+                      ? "bg-primary/10 font-bold text-primary"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                      isActive ? "bg-primary" : "bg-muted-foreground/50"
+                    }`}
+                  />
+                  <span className="truncate">{s.title}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {/* Mobile floating pill */}
+      <div className="fixed bottom-4 left-4 right-4 z-30 flex items-center gap-2 rounded-2xl border border-border/60 bg-card/90 p-2 shadow-2xl backdrop-blur-xl lg:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          className="flex flex-1 items-center justify-between rounded-xl bg-secondary/50 px-3 py-2 text-sm font-bold text-foreground"
+        >
+          <span className="truncate">
+            {activeIndex + 1}. {sections[activeIndex]?.title}
+          </span>
+          <span className="text-muted-foreground">{open ? "▲" : "▼"}</span>
+        </button>
+        {open && (
+          <div className="absolute bottom-full left-0 right-0 mb-2 max-h-72 overflow-y-auto rounded-2xl border border-border/60 bg-card p-2 shadow-2xl">
+            {sections.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => {
+                  onNavigate(s.id);
+                  setOpen(false);
+                }}
+                className={`w-full rounded-lg px-3 py-2 text-right text-sm transition ${
+                  activeId === s.id
+                    ? "bg-primary/10 font-bold text-primary"
+                    : "text-foreground hover:bg-secondary"
+                }`}
+              >
+                {s.icon} — {s.title}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function BackToTop() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setVisible(window.scrollY > 400);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      className={`fixed bottom-20 end-6 z-30 grid h-11 w-11 place-items-center rounded-full border border-border/60 bg-card/90 text-foreground shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-primary hover:text-primary lg:bottom-6 ${
+        visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 pointer-events-none"
+      }`}
+      aria-label="العودة للأعلى"
+    >
+      ↑
+    </button>
+  );
+}
