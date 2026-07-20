@@ -414,7 +414,7 @@ function Index() {
   );
 }
 
-function Header() {
+function Header({ onTocClick }: { onTocClick: () => void }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border/50 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-10">
@@ -428,12 +428,13 @@ function Header() {
             </div>
           </div>
         </div>
-        <a
-          href="#toc"
-          className="hidden rounded-full border border-border bg-secondary/50 px-4 py-2 text-sm font-semibold text-foreground transition hover:border-primary hover:text-primary sm:inline-flex"
+        <button
+          type="button"
+          onClick={onTocClick}
+          className="hidden cursor-pointer rounded-full border border-border bg-secondary/50 px-4 py-2 text-sm font-semibold text-foreground transition hover:border-primary hover:text-primary sm:inline-flex"
         >
           فهرس المحتوى
-        </a>
+        </button>
       </div>
     </header>
   );
